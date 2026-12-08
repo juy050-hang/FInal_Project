@@ -1,0 +1,6 @@
+noise_percent,ambiguity_percent,discrepancy_percent,accuracy_percent,mean_kept
+0,14.97,8.16,79.22,29.5
+5,17.26,10.06,78.99,31.6
+10,18.83,11.28,79.11,32.6
+20,18.55,10.61,79.55,21.4
+30,17.54,11.06,78.10,14.4

@@ -1,0 +1,6 @@
+row,noise_percent,reference,survival_votes,eligible_fits
+514,0,1,20,20
+514,5,1,23,23
+514,10,1,22,22
+514,20,1,40,41
+514,30,0,2,3
