@@ -59,17 +59,25 @@ Use Python 3.13 and install the pinned dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
+python analysis/check_data.py
+python -m unittest discover -s analysis -p 'test_*.py'
 python analysis/experiment.py
 python analysis/verify.py
 ```
 
 The experiment regenerates split-level results, passenger vote counts, transition counts and four PNG/PDF plots. The verification script checks the paper's reported tables and passenger case study. The dataset is the original [seaborn-data Titanic CSV](https://github.com/mwaskom/seaborn-data/blob/master/titanic.csv). The reported values were previously reproduced using an equivalent seven-column projection of Titanic training data.
 
+The first two checks validate the dataset and metric definitions without training all 4,000 models. Full reproduction then checks the paper's results, the monotonicity of ambiguity as the tolerance grows within each condition, and fixed passenger identities across noise levels.
+
+See the [data dictionary](analysis/DATA.md) and [results guide](results/README.md) for the data and output conventions.
+
 ## Repository layout
 
 - `analysis/titanic.csv`: original Titanic data.
 - `analysis/experiment.py`: reconstructed Appendix A code.
-- `analysis/verify.py`: checks against reported results.
+- `analysis/verify.py`: checks against reported results and experiment invariants.
+- `analysis/metrics.py`: eligibility and predictive multiplicity measures.
+- `analysis/check_data.py` and `analysis/test_metrics.py`: lightweight data and metric tests.
 - `results/`: reported numerical tables and passenger case.
 - `figures/`: SVG previews based on reported results; regenerated PNG/PDF plots.
 - `PROJECT_BOARD.md`: project tasks and completion evidence.
