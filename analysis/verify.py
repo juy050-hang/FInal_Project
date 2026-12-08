@@ -7,6 +7,23 @@ r=pd.read_csv(p/'results.csv')
 v=pd.read_csv(p/'split0_votes.csv')
 t=pd.read_csv(p/'split0_transitions.csv')
 assert len(r)==200 and len(v)==895
+assert not r.duplicated(["seed", "noise", "epsilon"]).any()
+assert set(r.seed)==set(range(10))
+assert set(r.noise)=={0,.05,.1,.2,.3}
+assert set(r.epsilon)=={.01,.02,.03,.05}
+assert r.kept.between(1,80).all()
+assert (r.discrepancy <= r.ambiguity + 1e-12).all()
+assert r[["ambiguity","discrepancy","accuracy"]].apply(lambda x: x.between(0,1).all()).all()
+for _, group in r.sort_values("epsilon").groupby(["seed","noise"]):
+    assert (np.diff(group.kept) >= 0).all()
+    assert (np.diff(group.ambiguity) >= -1e-12).all()
+    assert group.val_errors.nunique() == 1
+    assert group.accuracy.nunique() == 1
+for _, group in v.groupby("noise"):
+    assert len(group)==179 and group.row.nunique()==179
+    assert set(group.row)==set(v.query("noise==0").row)
+    assert ((group.yes_votes>=0)&(group.yes_votes<=group.kept)).all()
+assert v.groupby("row").survived.nunique().eq(1).all()
 m=r.query('epsilon==.02').groupby('noise').mean(numeric_only=True)
 actual=m[['ambiguity','discrepancy','accuracy','kept']].to_numpy()
 actual[:,:3]*=100
