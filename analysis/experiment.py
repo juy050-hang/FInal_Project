@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
+from metrics import eligible_mask, disagreement
 
 folder = Path(__file__).resolve().parent
 root = folder.parent
@@ -39,9 +40,9 @@ for seed in range(10):
         preds = np.array(test_preds)
         ref = err.argmin()
         for eps in [.01,.02,.03,.05]:
-            keep = err <= err[ref]+eps*len(val)
-            diff = preds[keep]!=preds[ref]
-            rows.append([seed,q,eps,keep.sum(),diff.any(0).mean(),diff.mean(1).max(),np.mean(preds[ref]==y[test]),err[ref]])
+            keep = eligible_mask(err, len(val), eps)
+            ambiguity, discrepancy = disagreement(preds, ref, keep)
+            rows.append([seed,q,eps,keep.sum(),ambiguity,discrepancy,np.mean(preds[ref]==y[test]),err[ref]])
             if eps==.02 and seed==0:
                 for ix, baseline, votes in zip(test,preds[ref],preds[keep].sum(0)):
                     passengers.append([ix+1,q,y[ix],baseline,votes,keep.sum()])
